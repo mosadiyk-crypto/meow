@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A small story</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#05060f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#05060f}
+body{display:flex;justify-content:center;align-items:center;font-family:'Press Start 2P',ui-monospace,monospace;color:#fff;touch-action:manipulation;overflow:hidden}
+#stage{position:relative;width:min(100vw,52dvh);aspect-ratio:9/16;overflow:hidden;background:#05060f}
+canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#hud{position:absolute;top:3%;left:5%;font-size:11px;color:#fbd18a;text-shadow:1px 1px #000}
+#hint{position:absolute;left:5%;right:5%;top:73%;text-align:center;font-size:10px;line-height:1.7;color:#fff;background:#0d0a1fee;border:3px solid #fbd18a;padding:10px 8px;box-shadow:0 0 0 3px #0d0a1f}#hint:empty{display:none}
+#box{position:absolute;left:4%;right:4%;top:70%;display:none;background:#0d0a1fee;border:3px solid #fbd18a;padding:12px;font-size:10px;line-height:1.8;min-height:84px}
+#who{color:#ff9f68;margin-bottom:6px}
+#arr{position:absolute;right:8px;bottom:6px;color:#fbd18a;animation:b 1s infinite}
+.ov{position:absolute;left:0;right:0;text-align:center;display:none}
+.ov h1{font-size:34px;margin:0;color:#fbd18a;text-shadow:3px 3px #6b2d6b}
+.ov p{font-size:9px;line-height:2;color:#fff}
+#title{top:28%}#title .t{margin-top:150px;animation:b 1.2s infinite}
+#end{top:30%}
+#how{top:14%;padding:0 8%}#how h1{font-size:16px}#how p{text-align:left;margin:18px 0}#how b{color:#fbd18a}
+#stage{touch-action:none}#srch{top:12%;padding:0 6%;text-align:left}.sb{background:#fff;color:#111;border-radius:20px;padding:12px;font-size:8px;line-height:1.7;min-height:44px;display:flex;gap:8px}#res div{background:#10143a;border-left:3px solid #4a7bff;margin:10px 0;padding:8px;font-size:7px;line-height:1.9;color:#cfd6ff}#res b{display:block;color:#8ab4ff;margin-bottom:4px}#res .dym{border-color:#ff9f68;color:#fff;font-size:9px}#res u{color:#ff9f68}#hell{top:0;height:100%;pointer-events:none}#hell span{position:absolute;left:0;right:0;color:#ff3b1d;text-shadow:0 0 12px #f00;animation:b .5s infinite}#cap{top:90%;font-size:8px;line-height:1.8;padding:0 8%;color:#fbd18a}#ltr{top:20%}#paper{white-space:pre-wrap;margin:0 5%;background:#f4e3c1;color:#3a2a2a;padding:18px 14px;font-size:8px;line-height:2.1;border:3px solid #c9ae7a;min-height:170px;text-align:left}#ask{top:40%}#ask p,#fin p{font-size:10px;line-height:2}button{font-family:inherit;font-size:9px;background:#0d0a1f;color:#fbd18a;border:3px solid #fbd18a;padding:12px 10px;margin:8px 4px}#fin{top:38%}
+#gd{top:12%;padding:0 7%}#gi{font-size:46px;margin-bottom:10px}#gd p{font-size:8px;line-height:1.9;margin:16px 0;text-align:left}#gd .t{text-align:center;margin-top:36px;color:#fbd18a;animation:b 1.2s infinite}#tg{display:inline-block;margin-top:24px;color:#0d0a1f;background:#fbd18a;padding:12px;text-decoration:none;font-size:9px}
+@keyframes b{50%{opacity:.2}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv"></canvas>
+<div id="hud"></div><div id="hint"></div>
+<div class="ov" id="title"><h1>17.10</h1><p>a small story</p><p class="t">tap to begin</p></div>
+<div class="ov" id="end"><h1>41</h1><p>days between<br>17.10 and 27.11</p><p style="margin-top:60px;color:#ff9f68">to be continued…</p><p style="opacity:.5;margin-top:40px">tap to replay</p></div>
+<div class="ov" id="how"><h1>how to play</h1><p>👆 <b>TAP</b> to hit the shuttle back</p><p>✋ <b>HOLD</b> your finger to walk</p><p>💗 <b>TAP</b> to feel what he felt</p><p>🔊 sound on, please</p><p style="text-align:center;margin-top:50px;animation:b 1.2s infinite">tap to start</p></div>
+<div class='ov' id='srch'><div class='sb'><span>🔍</span><span id='sq'></span></div><div id='res'></div></div>
+<div class='ov' id='hell'><span style='top:16%;font-size:24px'>CONFESS</span><span style='top:36%;font-size:13px'>confess</span><span style='top:56%;font-size:20px'>CONFESS</span></div>
+<div class='ov' id='cap'></div>
+<div class='ov' id='ltr'><div id='paper'><div id='lt'></div></div></div>
+<div class='ov' id='ask'><p>His lantern is already burning.<br>Will you light yours?</p><button id='by'>Yes 💛</button><button id='bn'>I need some time</button></div>
+<div class='ov' id='fin'><p id='fm'></p><a id='tg' target='_blank' rel='noopener'>tell him your answer ✈</a></div>
+<div class='ov' id='gd'><div id='gi'></div><p id='g1'></p><p id='g2'></p><p id='g3'></p><p class='t'>tap · нажми</p></div>
+<div id="box"><div id="who"></div><div id="txt"></div><span id="arr">▼</span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),ctx=cv.getContext('2d'),W=108,H=192;
+cv.width=W;cv.height=H;
+const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+function disc(cx,cy,r,c){ctx.fillStyle=c;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));ctx.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
+const DUSK=['#1b1740','#3a1f5c','#6b2d6b','#a63f6a','#d9576a','#f27f5b','#f8a860','#fbd18a'],
+NIGHT=['#05060f','#0a0c22','#10143a','#171a4d','#1f2060','#2a2470','#38297a','#4a3382'];
+const sky=p=>p.forEach((c,i)=>R(0,i*15,W,15,c));
+function ground(){R(0,120,W,72,'#26423a');for(let y=124;y<H;y+=6)R(0,y,W,1,'#1f3730')}
+function person(x,y,shirt,hair,long,st,arm,dir){
+ const sk='#f2c9a0',pn='#2a2a45';
+ R(x+2,y,5,5,sk);R(x+2,y,5,2,hair);
+ if(long){R(x+1,y+1,1,7,hair);R(x+7,y+1,1,7,hair)}
+ R(x+1,y+5,7,7,shirt);R(x,y+6,1,5,sk);
+ arm===1?R(x+8,y+1,1,6,sk):R(x+8,y+6,1,5,sk);
+ if(arm===2){const rx=dir>0?x+9:x-3;R(rx,y+4,1,5,'#ccc');R(dir>0?x+9:x-4,y,3,4,'#eee')}
+ R(x+2,y+12,2,6-st,pn);R(x+5,y+12,2,5+st,pn)
+}
+const him=(x,y,st,arm,dir)=>person(x,y,'#ff8a3d','#2b1a12',false,st,arm,dir);
+const her=(x,y,st,arm,dir)=>person(x,y,'#9aa0a6','#1a1014',true,st,arm,dir);
+let ac;function beep(f,d=.08,ty='square',v=.04){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+// ui
+let boxOn=false,typing=false,full='',idx=0,cb=null,held=false;
+const hud=t=>$('#hud').textContent=t,hint=t=>$('#hint').textContent=t;
+function say(who,t,next){boxOn=true;$('#box').style.display='block';$('#who').textContent=who;$('#who').style.display=who?'block':'none';full=t;idx=0;typing=true;cb=next;hint('')}
+function ov(id){document.querySelectorAll('.ov').forEach(e=>e.style.display='none');if(id)$('#'+id).style.display='block'}
+function cloud(x,y){R(x,y,16,4,'#f6c7a8');R(x+3,y-2,9,3,'#f6c7a8');R(x+2,y+4,12,1,'#e8a98f')}
+function scene(off,n,sun){
+ sky(n?NIGHT:DUSK);
+ if(n){for(let i=0;i<34;i++)R((i*47)%W,(i*29)%90,1,1,Math.sin(tt*2+i)>0?'#cfd6ff':'#4a5aa0');disc(84,28,8,'#fff6d0');disc(87,26,6,NIGHT[1])}
+ else{if(sun)disc(54,118,14,'#fbd18a');cloud((tt*3)%160-30,26);cloud((tt*2+80)%160-30,46)}
+ for(let i=0;i<4;i++)disc(((i*60-off*.15)%240+240)%240-30,130,30,n?'#0b0e2a':'#4a2f5a');
+ for(let i=0;i<16;i++){const sx=((i*20-off*.5)%320+320)%320-30;R(sx+3,106,3,14,'#3a2a2a');disc(sx+4,102,7,n?'#0f2a24':'#1a3a33');disc(sx+4,97,5,n?'#13362d':'#235044')}
+ ground();
+ for(let i=0;i<10;i++){const sx=((i*34-off)%340+340)%340-30;R(sx+3,110,3,16,'#4a3226');disc(sx+4,105,10,n?'#123226':'#1d3d2f');disc(sx+4,99,7,n?'#17402f':'#285241')}
+ const fc=['#ff6b9d','#ffd166','#c77dff','#fff','#ff9f68'];
+ for(let i=0;i<30;i++){const fx=((i*41-off*1.2)%150+150)%150-20,fy=128+(i*23)%58,c=fc[i%5];R(fx,fy-1,1,1,c);R(fx-1,fy,3,1,c);R(fx,fy+1,1,1,c);R(fx,fy,1,1,'#ffe066');R(fx,fy+2,1,3,'#3f7a4a')}
+}
+// scenes
+const S={};let cur,tt=0;
+let TR=null;
+function doGo(n){cur=S[n];tt=0;ov(null);hud('');hint('');$('#stage').style.transform='';cur.enter()}
+function go(n,ty){if(!cur||!ty){doGo(n);return}if(TR)return;TR={n,ty,t:0,sw:0}}
+function trans(dt){TR.t+=dt;const k=Math.min(1,TR.t/.9),c=k<.5?k*2:(1-k)*2,y=TR.ty;
+ if(k>=.5&&!TR.sw){TR.sw=1;doGo(TR.n)}
+ if(y==='iris'){const r=(1-c)*125;for(let j=0;j<H;j++){const dy=j-96;if(Math.abs(dy)>=r)R(0,j,W,1,'#000');else{const w=Math.sqrt(r*r-dy*dy);R(0,j,54-w,1,'#000');R(54+w,j,W,1,'#000')}}}
+ else if(y==='pixel'){for(let by=0;by<32;by++)for(let bx=0;bx<18;bx++)if(((bx*73+by*151)%97)/97<c*1.05)R(bx*6,by*6,6,6,'#05060f')}
+ else if(y==='blinds'){for(let b=0;b<16;b++)R(0,b*12,W,Math.ceil(12*c),'#000')}
+ else if(y==='flash'){R(0,0,W,H,'#ffffff'+Math.round(Math.min(1,c*1.2)*255).toString(16).padStart(2,'0'))}
+ else if(y==='glitch'){for(let i=0;i<c*30;i++)R(0,Math.random()*H,W,1+Math.random()*7,['#ff2020','#000','#fff','#20f0ff'][i%4]);if(c>.85)R(0,0,W,H,'#000')}
+ else if(y==='heart'){const s=c*75;if(c>.97)R(0,0,W,H,'#ff4d8d');else if(s>1)for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i-54)/s,yy=-(j-90)/s,a=x*x+yy*yy-1;if(a*a*a-x*x*yy*yy*yy<=0)R(i,j,1,1,'#ff4d8d')}}
+ if(k>=1)TR=null}
+S.title={enter(){ov('title')},update(){},draw(){R(0,0,W,H,'#05060f');if(Math.floor(tt*2)%2)R(53,95,2,2,'#fff')},tap(){beep(520);guide('bad')}};
+S.how={enter(){ov('how')},update(){},draw(){R(0,0,W,H,'#05060f')},tap(){beep(520);go('bad')}};
+S.bad={
+ enter(){this.n=0;this.sw=0;this.rs=0;this.done=false;this.started=false;this.w=0;this.k=0;this.toHim=true;this.fx=30;this.tx=72;hud('17.10 · picnic');say('','He serves. Tap anywhere to make you hit it back!',()=>{this.started=true;this.serve()})},
+ serve(){this.k=0;this.toHim=true;this.fx=30;this.tx=72;this.w=.7;hint('he serves…')},
+ update(dt){if(this.done||!this.started)return;this.sw=Math.max(0,this.sw-dt);this.rs=Math.max(0,this.rs-dt);if(this.w>0){this.w-=dt;if(this.w<=0){this.sw=.3;beep(660,.06);hint(this.n?`rally ${this.n}/3 · TAP → hit it back`:'TAP → hit it back!')}return}this.k+=dt/1.25;
+  if(this.k>=1)this.serve()},
+ draw(){scene(0,0,1);R(53,110,1,26,'#ddd');R(50,110,8,1,'#fff');
+  him(20,112,0,this.sw>0?2:0,1);her(76,112,0,this.rs>0?2:0,-1);
+  if(!this.done){const k=this.k,x=this.fx+(this.tx-this.fx)*k,y=120-42*Math.sin(Math.PI*k);R(x,y,2,2,'#fff');R(x-1,y-1,1,1,'#ffd')}},
+ tap(){if(this.done||!this.toHim||this.k<.5)return;beep(440+this.n*60,.07);this.n++;this.rs=.2;this.toHim=false;this.fx=72;this.tx=30;this.k=0;this.w=0;hint(`rally ${this.n}/3`);
+  if(this.n>=3){this.done=true;hint('');say('','Ten minutes felt like ten seconds.',()=>guide('walk'))}}
+};
+S.walk={
+ enter(){this.d=0;this.st=0;this.hx=48;this.hmx=34;hud('17.10 · the walk');hint('HOLD → you two walk together')},
+ update(dt){
+  if(this.st===0&&held){this.d=Math.min(1,this.d+dt/4.5);hint('');
+   if(this.d>=1){this.st=1;say('You','Okay, I should go. See you tomorrow!',()=>{this.st=2})}}
+  if(this.st===2){this.hx+=dt*30;if(this.hx>W+8){this.st=3;say('','The hours felt like minutes. And then you were gone.',()=>{this.st=4;hint('HOLD your finger → make him run after you')})}}
+  if(this.st===4&&held){this.hmx+=dt*40;if(this.hmx>=80){this.st=5;hint('');say('','But some distances cannot be run.',()=>guide('heart','blinds'))}}
+  const m=Math.round(this.d*190);hud(`17.10 · ${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`)},
+ draw(){const off=this.d*300;scene(off,0,1);
+  
+  [14,20,27,33,40].forEach((g,i)=>{const sx=g-off;if(sx>-5)R(sx,116+(i%2)*2,3,6,['#c44','#48c','#ec4','#4c8','#c8c'][i])});
+  const s=held&&(this.st===0||this.st===4)?Math.floor(tt*8)%2:0;
+  him(this.hmx,112,s,0,1);if(this.st<3)her(this.hx,112,this.st===2?Math.floor(tt*8)%2:s,this.st===1?1:0,1)},
+ tap(){}
+};
+S.heart={
+ enter(){this.n=0;this.stg=0;this.pu=0;this.sh=0;this.bf=[];hud('17.10 · that evening');say('Him','Damn… something’s wrong.',()=>{this.stg=1;hint('TAP anywhere → make his heart beat')})},
+ update(dt){this.pu=Math.max(0,this.pu-dt*2);this.sh=Math.max(0,this.sh-dt);$('#stage').style.transform=this.sh>0?`translate(${(Math.random()-.5)*this.n*2}px,${(Math.random()-.5)*this.n*2}px)`:'';
+  this.bf.forEach(b=>{b.y-=b.v*dt;b.x+=Math.sin(tt*4+b.p)*14*dt;b.x+=b.dx*dt});this.bf=this.bf.filter(b=>b.y>-6)},
+ draw(){scene(0,1,0);him(50,112,0,0,1);
+  const c=this.pu>0?'#ff7aa8':'#ff4d8d',x=52,y=118;
+  if(this.pu>0)disc(x+3,y+2,3+this.pu*7,'#ff4d8d44');
+  R(x+1,y,2,1,c);R(x+4,y,2,1,c);R(x,y+1,7,1,c);R(x+1,y+2,5,1,c);R(x+2,y+3,3,1,c);R(x+3,y+4,1,1,c);
+  this.bf.forEach(b=>{const w=Math.floor(tt*12+b.p)%2?2:1;R(b.x-2,b.y,2,w+1,b.c);R(b.x+1,b.y,2,w+1,b.c);R(b.x,b.y,1,2,'#fff')});if(this.stg===1){const v=this.n*5+this.pu*5;R(0,0,v,H,'#000');R(W-v,0,v,H,'#000');R(0,0,W,v*1.6,'#000');R(0,H-v*1.6,W,v*1.6,'#000');R(0,0,W,H,'#ff0040'+['00','12','1c','28','36','46','55'][this.n])}},
+ tap(){if(this.stg!==1)return;this.n++;this.pu=1;this.sh=.25;beep(80,.1,'sine',.15);setTimeout(()=>beep(70,.1,'sine',.12),130);hint(this.n<6?['','His heart skips…','Louder…','His chest tightens…','He can’t breathe…','Something is rising…'][this.n]+' · TAP':'');beep(300+this.n*70,.12,'triangle',.08);
+  for(let i=0;i<3;i++)this.bf.push({x:55,y:120,v:20+Math.random()*25,dx:(Math.random()-.5)*30,p:Math.random()*6,c:['#ff9f68','#ffd166','#c77dff','#ff6b9d','#8ecae6'][Math.random()*5|0]});
+  if(this.n>=6){this.stg=2;hint('');$('#stage').style.transform='';for(let i=0;i<40;i++)this.bf.push({x:55,y:120,v:15+Math.random()*40,dx:(Math.random()-.5)*50,p:Math.random()*6,c:['#ff9f68','#ffd166','#c77dff','#ff6b9d','#8ecae6'][i%5]});say('Him','…is this what butterflies feel like?',()=>guide('search'))}}
+};
+const Q='why do I feel something whenever I see her',RES=['<b>Why does my heart race around someone?</b>Doctors say: you are in trouble.','<b>10 signs you have a crush</b>1. You smile at nothing. 2. You count the days. 3. See sign 1.','<b>Is it normal to feel something every single time?</b>Yes. It is called being a little bit brave.','Did you mean: <u>you?</u>'];
+S.search={
+ enter(){this.st=0;this.r=0;this.t=0;$('#res').innerHTML='';$('#sq').textContent='';ov('srch');hud('17.10 · 11:48 PM');hint('TAP → make him search')},
+ update(dt){if(this.st===1){this.t+=dt*20;const n=Math.floor(this.t);$('#sq').textContent=Q.slice(0,n)+(Math.floor(tt*3)%2?'|':'');if(n>=Q.length){this.st=2;hint('TAP → show the results')}}},
+ draw(){sky(NIGHT);for(let i=0;i<30;i++)R((i*47)%W,(i*61)%H,1,1,Math.sin(tt*2+i)>0?'#5a6bc0':'#222c66')},
+ tap(){if(this.st===0){this.st=1;hint('');beep(500)}else if(this.st===2){const d=document.createElement('div');d.innerHTML=RES[this.r];if(this.r===RES.length-1)d.className='dym';$('#res').appendChild(d);this.r++;beep(400+this.r*120,.07);if(this.r>=RES.length){this.st=3;hint('TAP → continue')}}else if(this.st===3)guide('hell','glitch')}
+};
+const HELL=['#1a0000','#330505','#550a0a','#7a1010','#a31a0a','#cf3a0c','#f26a10','#ffb030'];
+function boom(s,x,y){for(let i=0;i<10;i++)s.fx.push({x,y,vx:(Math.random()-.5)*60,vy:-Math.random()*50,t:.5,c:['#ffb030','#f26a10','#fff'][i%3]})}
+S.hell={
+ enter(){this.b=[];this.fx=[];this.n=0;this.sp=0;this.on=false;this.sh=0;ov('hell');hud('27.11');say('','27.11. Forty-one days later, it still hadn’t left.',()=>say('','Confess. Confess. Confess.',()=>{this.on=true;hint('TAP the bombs → destroy them 0/12')}))},
+ update(dt){this.sh=Math.max(0,this.sh-dt);$('#stage').style.transform=this.sh>0?`translate(${(Math.random()-.5)*8}px,${(Math.random()-.5)*8}px)`:'';
+  if(this.on){this.sp-=dt;if(this.sp<=0){this.sp=.7;this.b.push({x:8+Math.random()*92,y:-6,v:22+Math.random()*10})}}
+  this.b.forEach(o=>{o.y+=o.v*dt;if(o.y>124){o.dead=1;this.sh=.25;beep(90,.2,'sawtooth',.08);boom(this,o.x,124)}});this.b=this.b.filter(o=>!o.dead);
+  this.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.t-=dt});this.fx=this.fx.filter(f=>f.t>0)},
+ draw(){sky(HELL);disc(54,118,18,'#ffb03088');R(0,120,W,72,'#2a0808');for(let y=124;y<H;y+=8)R(0,y,W,1,'#6b1a0a');him(50,112,0,0,1);
+  for(let i=0;i<24;i++)R((i*37+tt*12*(1+i%3))%W,H-(tt*(18+i%5*6)+i*29)%H,1,1,'#ff8a3d');
+  this.b.forEach(o=>{disc(o.x,o.y,3,'#111');R(o.x+1,o.y-5,1,2,'#ffb030');R(o.x,o.y-6,1,1,'#fff')});this.fx.forEach(f=>R(f.x,f.y,2,2,f.c))},
+ tap(){if(!this.on)return;const o=this.b.find(o=>Math.hypot(o.x-mx,o.y-my)<16);if(!o){beep(150,.05);return}
+  o.dead=1;this.n++;boom(this,o.x,o.y);beep(520+this.n*40,.1,'triangle',.08);hint(`TAP the bombs → destroy them ${this.n}/12`);
+  if(this.n>=12){this.on=false;this.b=[];hint('');$('#stage').style.transform='';say('Him','Fine… I will tell her.',()=>go('nights'))}}
+};
+const G={
+ bad:['👆','TAP the screen to make you hit the shuttle back','НАЖИМАЙ на экран, чтобы ты отбивала волан','Ekranga bos — volanni sen qaytarasan'],
+ walk:['✋','HOLD your finger on the screen to make you two walk together','ЗАЖМИ экран пальцем, чтобы вы пошли вместе','Ekranni bosib tur — ikkovingiz birga yurasiz'],
+ heart:['💗','TAP the screen to make his heart beat','НАЖИМАЙ на экран, чтобы его сердце билось','Ekranga bos — uning yuragi uradi'],
+ search:['🔍','TAP the screen: he searches, you see the results','НАЖИМАЙ на экран: он ищет, ты смотришь результаты','Ekranga bos: u qidiradi, sen natijalarni ko’rasan'],
+ hell:['💣','TAP the bombs to destroy them before they land. 4 in a row = shockwave!','НАЖИМАЙ на бомбы, пока они не упали. 4 подряд = ударная волна!','Bombalarga bos — yerga tushmasidan yo’q qil. Ketma-ket 4 ta = zarba to’lqini!'],
+ nights:['✨','DRAG your finger across the sky to light up the 41 days','ВОДИ пальцем по небу, чтобы зажечь 41 день','Barmog’ingni osmon bo’ylab yurgiz — 41 kunni yoq'],
+ seal:['💌','HOLD your finger on the wax seal to break it','ЗАЖМИ пальцем печать, чтобы сломать её','Muhrni bosib tur — u sinadi'],
+ letter:['✉️','TAP to turn each page of the letter','НАЖИМАЙ, чтобы листать письмо','Xatning sahifasini o’girish uchun bos']};
+let GK='bad';function guide(k,ty){GK=k;go('guide',ty||'pixel')}
+S.guide={enter(){ov('gd');const g=G[GK];$('#gi').textContent=g[0];$('#g1').textContent='EN · '+g[1];$('#g2').textContent='RU · '+g[2];$('#g3').style.display='none'},update(){},draw(){sky(NIGHT);for(let i=0;i<30;i++)R((i*47)%W,(i*61)%H,1,1,Math.sin(tt*2+i)>0?'#5a6bc0':'#222c66')},tap(){beep(520);go(GK,'iris')}};
+S.hell={
+ enter(){this.b=[];this.fx=[];this.n=0;this.sp=0;this.on=false;this.sh=0;this.P=0;this.cb=0;this.ct=0;this.lt=3;this.fl=0;this.rg=-1;this.hb=0;this.pu=0;ov('hell');hud('27.11');say('','27.11. Forty-one days later, it still hadn’t left.',()=>say('','Confess. Confess. Confess.',()=>{this.on=true;hint('TAP the bombs → 0/20')}))},
+ update(dt){const k=this.n/20;this.sh=Math.max(0,this.sh-dt);this.fl=Math.max(0,this.fl-dt);this.ct=Math.max(0,this.ct-dt);if(this.ct<=0)this.cb=0;this.pu=Math.max(0,this.pu-dt*3);
+  if(this.on){this.P=Math.min(1,this.P+dt*.015);this.sp-=dt;if(this.sp<=0){this.sp=.8-.45*k;this.b.push({x:8+Math.random()*92,y:-6,v:24+20*k+Math.random()*10})}
+   this.lt-=dt;if(this.lt<=0){this.lt=2+Math.random()*3;this.fl=.18;beep(60,.4,'sawtooth',.12)}
+   this.hb-=dt;if(this.hb<=0){this.hb=1.1-.6*this.P;this.pu=1;beep(70,.12,'sine',.18);setTimeout(()=>beep(60,.12,'sine',.14),150)}}
+  this.b.forEach(o=>{o.y+=o.v*dt;if(o.y>124){o.dead=1;this.sh=.3;this.P=Math.min(1,this.P+.1);beep(90,.2,'sawtooth',.1);boom(this,o.x,124)}});this.b=this.b.filter(o=>!o.dead);
+  if(this.P>=1&&this.on){this.P=.4;this.b=[];this.fl=.4;this.sh=.6;beep(50,.6,'sawtooth',.15)}
+  if(this.rg>=0){this.rg+=dt*80;if(this.rg>90)this.rg=-1}
+  this.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.t-=dt});this.fx=this.fx.filter(f=>f.t>0);
+  $('#stage').style.transform=this.sh>0?`translate(${(Math.random()-.5)*(3+this.P*8)}px,${(Math.random()-.5)*(3+this.P*8)}px)`:'';$('#hell').style.opacity=.3+this.P*.7},
+ draw(){sky(HELL);disc(54,118,18+this.pu*3,'#ffb03088');R(0,120,W,72,'#2a0808');for(let y=124;y<H;y+=8)R(0,y,W,1,'#6b1a0a');
+  const c=Math.floor(this.P*10);for(let i=0;i<c;i++){let x=10+i*10,y=124;for(let j=0;j<8;j++){R(x,y,1,2,'#ff6a10');x+=(i+j)%2?2:-1;y+=6}}
+  him(50+(Math.random()-.5)*this.P*3,112,this.P>.5?Math.floor(tt*10)%2:0,this.P>.4?1:0,1);
+  for(let i=0;i<24;i++)R((i*37+tt*12*(1+i%3))%W,H-(tt*(18+i%5*6)+i*29)%H,1,1,'#ff8a3d');
+  this.b.forEach(o=>{disc(o.x,o.y,3,'#111');R(o.x+1,o.y-5,1,2,'#ffb030');R(o.x,o.y-6,1,1,'#fff')});this.fx.forEach(f=>R(f.x,f.y,2,2,f.c));
+  if(this.rg>=0)for(let a=0;a<6.28;a+=.12)R(54+Math.cos(a)*this.rg,118+Math.sin(a)*this.rg*.6,2,2,'#fff');
+  const v=this.P*30;R(0,0,v,H,'#000');R(W-v,0,v,H,'#000');R(0,0,W,v*1.5,'#000');R(0,H-v*1.5,W,v*1.5,'#000');R(0,0,W,H,'#ff0000'+(Math.floor(this.P*60)+8).toString(16).padStart(2,'0'));
+  if(this.fl>0)R(0,0,W,H,this.fl>.2?'#ffffffcc':'#ffffff66')},
+ tap(){if(!this.on)return;const o=this.b.find(o=>Math.hypot(o.x-mx,o.y-my)<16);if(!o){beep(150,.05);this.cb=0;return}
+  o.dead=1;this.n++;this.cb++;this.ct=.9;boom(this,o.x,o.y);beep(520+this.n*30,.1,'triangle',.08);this.P=Math.max(0,this.P-.04);
+  if(this.cb>=4){const rest=this.b.filter(q=>!q.dead);rest.forEach(q=>{q.dead=1;boom(this,q.x,q.y)});this.n+=rest.length;this.rg=0;this.cb=0;this.sh=.4;beep(200,.4,'sawtooth',.1)}
+  hint(`TAP the bombs → ${Math.min(20,this.n)}/20`+(this.cb>=2?` · combo x${this.cb}`:''));
+  if(this.n>=20){this.on=false;this.b=[];this.fl=1.2;this.P=0;hint('');$('#stage').style.transform='';$('#hell').style.opacity=0;say('Him','Fine… I will tell you.',()=>guide('nights'))}}
+};
+G.hell[1]='TAP the fireballs to shatter his doubts before they land. 4 in a row = shockwave!';G.hell[2]='НАЖИМАЙ на огненные шары и разбивай его сомнения. 4 подряд = ударная волна!';
+const DW=['NO','LAUGH','AWKWARD','COWARD','TOO SOON','WHAT IF','FRIENDS','RUN','FEAR','WAIT','ALONE'];
+S.hell={
+ enter(){this.b=[];this.fx=[];this.n=0;this.sp=0;this.on=false;this.sh=0;this.L=0;this.cb=0;this.ct=0;this.lt=3;this.fl=0;this.rg=-1;this.hb=0;this.pu=0;this.bx=50;ov('hell');$('#hell').style.opacity=.4;hud('27.11');say('','27.11. Forty-one days later, it still hadn’t left.',()=>say('','Every doubt he ever had came to choke him.',()=>say('','Confess. Confess. Confess.',()=>{this.on=true;hint('TAP the fireballs → 0/15')})))},
+ update(dt){const k=this.n/15;this.sh=Math.max(0,this.sh-dt);this.fl=Math.max(0,this.fl-dt);this.ct=Math.max(0,this.ct-dt);if(this.ct<=0)this.cb=0;this.pu=Math.max(0,this.pu-dt*3);
+  if(this.on){this.sp-=dt;if(this.sp<=0){this.sp=.85-.4*k;const x=14+Math.random()*80;this.b.push({x,y:-8,vx:(54-x)*.12+(Math.random()-.5)*8,v:22+22*k+Math.random()*8,w:DW[Math.random()*DW.length|0],tr:[]})}
+   this.L=Math.min(1,this.L+dt*.012);this.lt-=dt;if(this.lt<=0){this.lt=2+Math.random()*3;this.fl=.2;this.bx=10+Math.random()*90;beep(60,.4,'sawtooth',.12)}
+   this.hb-=dt;if(this.hb<=0){this.hb=1.1-.6*this.L;this.pu=1;beep(70,.12,'sine',.18);setTimeout(()=>beep(60,.12,'sine',.14),150)}
+   $('#hell').style.opacity=.3+this.L*.7}
+  this.b.forEach(o=>{o.y+=o.v*dt;o.x+=o.vx*dt;o.tr.push([o.x,o.y]);if(o.tr.length>8)o.tr.shift();const gy=132-this.L*38;if(o.y>gy){o.dead=1;this.sh=.3;this.L=Math.min(1,this.L+.09);beep(90,.2,'sawtooth',.1);boom(this,o.x,gy)}});this.b=this.b.filter(o=>!o.dead);
+  if(this.L>=1&&this.on){this.L=.45;this.b=[];this.fl=.5;this.sh=.7;beep(50,.6,'sawtooth',.15)}
+  if(this.rg>=0){this.rg+=dt*80;if(this.rg>90)this.rg=-1}
+  this.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.t-=dt});this.fx=this.fx.filter(f=>f.t>0);
+  $('#stage').style.transform=this.sh>0?`translate(${(Math.random()-.5)*(3+this.L*8)}px,${(Math.random()-.5)*(3+this.L*8)}px)`:''},
+ draw(){sky(HELL);disc(54,100,22+this.pu*3,'#ffb03066');for(let i=0;i<30;i++)R((i*37+tt*12*(1+i%3))%W,H-(tt*(18+i%5*6)+i*29)%H,1,1,'#ff8a3d');
+  if(this.fl>.1){let x=this.bx,y=0;while(y<125){R(x,y,2,4,'#fff');x+=(Math.random()-.5)*8;y+=4}}
+  R(0,120,W,14,'#2a0808');him(50+(Math.random()-.5)*this.L*3,112,this.L>.4?Math.floor(tt*10)%2:0,this.L>.3?1:0,1);
+  const ty=132-this.L*38;for(let x=0;x<W;x++){const y=ty+Math.sin(x*.3+tt*3)*2;R(x,y,1,H-y,'#ff4a0a');R(x,y,1,2,'#ffd060')}
+  ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='top';
+  this.b.forEach(o=>{o.tr.forEach((p,i)=>disc(p[0],p[1]-2,1+i*.4,i%2?'#ff8a1d':'#c2310a'));disc(o.x,o.y,7,'#ff5a14');disc(o.x,o.y,5,'#ffb030');const w=o.w.length*6;R(o.x-w/2-1,o.y-17,w+2,8,'#1a0000');ctx.fillStyle='#fff';ctx.fillText(o.w,o.x,o.y-16)});
+  this.fx.forEach(f=>R(f.x,f.y,2,2,f.c));
+  if(this.rg>=0)for(let a=0;a<6.28;a+=.12)R(54+Math.cos(a)*this.rg,118+Math.sin(a)*this.rg*.6,2,2,'#fff');
+  const v=this.L*25;R(0,0,v,H,'#000');R(W-v,0,v,H,'#000');R(0,0,W,v*1.5,'#000');R(0,H-v*1.5,W,v*1.5,'#000');R(0,0,W,H,'#ff0000'+(Math.floor(this.L*50)+8).toString(16).padStart(2,'0'));
+  if(this.fl>0)R(0,0,W,H,this.fl>.2?'#ffffffcc':'#ffffff66')},
+ tap(){if(!this.on)return;const o=this.b.find(o=>Math.hypot(o.x-mx,o.y-my)<15);if(!o){beep(150,.05);this.cb=0;return}
+  o.dead=1;this.n++;this.cb++;this.ct=.9;boom(this,o.x,o.y);beep(520+this.n*30,.1,'triangle',.08);this.L=Math.max(0,this.L-.05);
+  if(this.cb>=4){const r=this.b.filter(q=>!q.dead);r.forEach(q=>{q.dead=1;boom(this,q.x,q.y)});this.n+=r.length;this.rg=0;this.cb=0;this.sh=.4;beep(200,.4,'sawtooth',.1)}
+  hint(`TAP the fireballs → ${Math.min(15,this.n)}/15`+(this.cb>=2?` · combo x${this.cb}`:''));
+  if(this.n>=15){this.on=false;this.b=[];this.fl=1.2;this.L=0;hint('');$('#stage').style.transform='';$('#hell').style.opacity=0;say('Him','Fine… I will tell you.',()=>guide('nights','flash'))}}
+};
+S.nights={
+ enter(){this.s=[];for(let i=0;i<42;i++)this.s.push({x:12+(i%7)*14+((i*7)%5),y:34+Math.floor(i/7)*21+((i*11)%7),on:0});this.c=0;this.fin=0;this.px=null;hud('17.10 → 27.11');ov('cap');$('#cap').textContent='';hint('DRAG your finger across the sky → light up the 41 days')},
+ light(){const x0=this.px==null?mx:this.px,y0=this.py==null?my:this.py,nn=Math.max(1,Math.ceil(Math.hypot(mx-x0,my-y0)/4));this.px=mx;this.py=my;for(let k=1;k<=nn;k++){const qx=x0+(mx-x0)*k/nn,qy=y0+(my-y0)*k/nn;this.s.forEach((s,i)=>{if(!s.on&&Math.hypot(s.x-qx,s.y-qy)<12){s.on=1;this.c++;beep(500+i*15,.06,'sine',.06);const d=17+i;hud((d>31?(d-31)+'.11':d+'.10')+' · '+this.c+'/42');hint('DRAG → light them all '+this.c+'/42');$('#cap').textContent=i===0?'17.10 · a picnic, a long walk, and something that stayed':i===41?'27.11 · today':''}})}
+  if(this.c>=42&&!this.fin){this.fin=1;say('','41 days. One feeling that never left.',()=>guide('seal'))}},
+ update(){},drag(){this.light()},tap(){this.px=null;this.light()},
+ draw(){sky(NIGHT);for(let i=0;i<5;i++)disc(i*28,170,36,'#0b0e2a');this.s.forEach((s,i)=>{if(!s.on){R(s.x,s.y,1,1,'#3a4a8a');return}const p=Math.sin(tt*3+i)>0?1:0;R(s.x-1-p,s.y,3+p*2,1,'#fff6d0');R(s.x,s.y-1-p,1,3+p*2,'#fff6d0');if(i===0||i===41)disc(s.x,s.y,4,'#fff6d055')})}
+};
+G.nights[1]='DRAG your finger across the calendar from 17.10 and turn every day into a heart';G.nights[2]='ВОДИ пальцем по календарю с 17.10 и превращай каждый день в сердце';
+function heart(x,y,c){R(x+1,y,2,1,c);R(x+4,y,2,1,c);R(x,y+1,7,2,c);R(x+1,y+3,5,1,c);R(x+2,y+4,3,1,c);R(x+3,y+5,1,1,c)}
+S.nights={
+ enter(){this.s=[];for(let i=0;i<42;i++)this.s.push({x:5+(i%7)*14,y:40+Math.floor(i/7)*16,on:0,t:0,d:17+i>31?17+i-31:17+i});this.c=0;this.fin=0;this.px=null;hud('17.10 → 27.11');ov('cap');$('#cap').textContent='';hint('DRAG from 17.10 → turn every day into a heart')},
+ light(){const x0=this.px==null?mx:this.px,y0=this.py==null?my:this.py,n=Math.max(1,Math.ceil(Math.hypot(mx-x0,my-y0)/3));this.px=mx;this.py=my;
+  for(let k=1;k<=n;k++){const qx=x0+(mx-x0)*k/n,qy=y0+(my-y0)*k/n;this.s.forEach((s,i)=>{if(!s.on&&qx>=s.x&&qx<s.x+14&&qy>=s.y&&qy<s.y+16){s.on=1;this.c++;beep(500+i*15,.06,'sine',.06);hud((i<15?s.d+'.10':s.d+'.11')+' · '+this.c+'/42');hint('DRAG → turn every day into a heart '+this.c+'/42');$('#cap').textContent=i===0?'17.10 · a picnic, a long walk, and something that stayed':i===41?'27.11 · today':''}})}
+  if(this.c>=42&&!this.fin){this.fin=1;say('','41 days. One feeling that never left.',()=>guide('seal'))}},
+ update(dt){this.s.forEach(s=>{if(s.on)s.t=Math.min(1,s.t+dt*4)})},drag(){this.light()},tap(){this.px=null;this.light()},
+ draw(){R(0,0,W,H,'#0a0c22');for(let i=0;i<30;i++)R((i*47)%W,(i*61)%H,1,1,Math.sin(tt*2+i)>0?'#5a6bc0':'#222c66');
+  ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillStyle='#fbd18a';ctx.fillText('41 DAYS',54,9);ctx.fillStyle='#8a94d6';ctx.fillText('OCT 17 - NOV 27',54,19);['SA','SU','MO','TU','WE','TH','FR'].forEach((d,i)=>ctx.fillText(d,12+i*14,31));
+  this.s.forEach((s,i)=>{const oct=i<15;R(s.x+1,s.y+1,12,14,s.on?'#3a1230':oct?'#1c2060':'#2e1f66');
+   if(s.on){if(s.t<1)disc(s.x+7,s.y+8,(1-s.t)*9+2,'#ff4d8d55');heart(s.x+3,s.y+5+Math.round(3*(1-s.t)),Math.sin(tt*5+i)>.8?'#ff8fb5':'#ff4d8d')}
+   else{ctx.fillStyle=oct?'#ffb98a':'#c9b3ff';ctx.fillText(String(s.d),s.x+7,s.y+5);if(i===0&&Math.floor(tt*3)%2){R(s.x,s.y,14,1,'#fbd18a');R(s.x,s.y+15,14,1,'#fbd18a');R(s.x,s.y,1,16,'#fbd18a');R(s.x+13,s.y,1,16,'#fbd18a')}}})}
+};
+S.seal={
+ enter(){this.h=0;this.cr=0;this.ck=0;hud('27.11');hint('HOLD your finger on the seal → break it')},
+ update(dt){if(this.ck){this.cr+=dt*1.5;if(this.cr>1)guide('letter','flash');return}if(held&&tt>.5){this.h=Math.min(1,this.h+dt/1.2)}else this.h=Math.max(0,this.h-dt);if(this.h>=1){this.ck=1;this.cr=.01;hint('');beep(180,.25,'sawtooth',.1)}},
+ draw(){sky(NIGHT);for(let i=0;i<30;i++)R((i*47)%W,(i*61)%H,1,1,Math.sin(tt*2+i)>0?'#5a6bc0':'#222c66');disc(54,102,34+Math.sin(tt*3)*3,'#fbd18a18');
+  R(24,80,60,45,'#f4e3c1');for(let i=0;i<30;i++){R(24+i,80+i*.7,1,1,'#d8c49a');R(83-i,80+i*.7,1,1,'#d8c49a')}
+  if(this.ck){disc(54-this.cr*10,102,6,'#b3121e');disc(54+this.cr*10,102,6,'#b3121e')}else{const sh=(Math.random()-.5)*this.h*3;disc(54+sh,102,7+this.h*2,'#b3121e');R(53+sh,100,1,3,'#ff8a8a');R(52+sh,101,3,1,'#ff8a8a')}},
+ tap(){}
+};
+const LT=['Shahrizoda,\n\non October 17th we played badminton for ten minutes, and it felt like ten seconds.','Then we walked, away from everyone, and hours folded themselves into minutes. We talked about God, about Hannibal, about things bigger than us.','Somewhere in those hours something in me went quiet, and then loud. Since then, every day has had you in it.','It took me 41 days to say this. Not because I was afraid, but because I wanted to be sure it was real.','It is. You are the best part of my days, and I would like to know you more, in every way you let me.','You owe me nothing. Not an answer, not a hurry. Just know that you were seen, quietly, for 41 days.\n\n— Muxammadsodiq'];
+S.letter={
+ enter(){this.i=0;this.t=0;this.rd=0;ov('ltr');hud('27.11');hint('')},
+ update(dt){if(this.i>=LT.length)return;this.t+=dt*38;const s=LT[this.i],n=Math.min(s.length,Math.floor(this.t));$('#lt').textContent=s.slice(0,n);if(n>=s.length&&!this.rd){this.rd=1;hint('TAP → turn the page')}},
+ draw(){sky(NIGHT);for(let i=0;i<30;i++)R((i*47)%W,(i*61)%H,1,1,Math.sin(tt*2+i)>0?'#5a6bc0':'#222c66')},
+ tap(){if(!this.rd){this.t=999;return}this.rd=0;hint('');this.i++;this.t=0;beep(440,.05);if(this.i>=LT.length)go('lantern','heart')}
+};
+function lantern(x,y,c,g){disc(x+3,y+4,g,c+'33');disc(x+3,y+4,g*.55,c+'44');R(x,y,7,1,'#6b4a2a');R(x,y+1,7,7,c);R(x+1,y+2,5,5,'#fff3c4');R(x,y+8,7,1,'#6b4a2a');R(x+3,y+9,1,3,'#6b4a2a')}
+S.lantern={
+ enter(){this.m=0;this.mt=0;this.fin=0;this.cr=[];this.fw=[];this.bt=0;hud('27.11');$('#by').onclick=()=>this.pick(1);$('#bn').onclick=()=>this.pick(2);say('','Two lanterns. One is already burning — his. The other waits for you.',()=>{ov('ask');hint('')})},
+ pick(m){if(this.m)return;this.m=m;ov(null);beep(m===1?660:330,.3,'triangle',.08)},
+ update(dt){if(!this.m)return;this.mt+=dt;this.fw=this.fw||[];if(this.m===1&&this.mt>2){this.bt=(this.bt||0)-dt;if(this.bt<=0){this.bt=.45+Math.random()*.5;const bx=15+Math.random()*78,by=22+Math.random()*60,c=['#ff6b9d','#ffd166','#c77dff','#8ecae6','#fff'][Math.random()*5|0];for(let i=0;i<36;i++){const a=i/36*6.283,s=18+Math.random()*26;this.fw.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:1.2,c})}beep(70,.35,'sawtooth',.1);beep(1200,.06,'square',.03);this.fl=.12}}this.fl=Math.max(0,(this.fl||0)-dt);this.fw.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=28*dt;f.vx*=.99;f.t-=dt});this.fw=this.fw.filter(f=>f.t>0);if(this.m===1&&this.mt>3&&Math.random()<dt*14&&this.cr.length<60)this.cr.push({x:Math.random()*W,y:H,v:8+Math.random()*10,c:['#ff9f68','#ffd166','#ff6b9d'][Math.random()*3|0]});
+  this.cr.forEach(l=>l.y-=l.v*dt);this.cr=this.cr.filter(l=>l.y>-12);
+  if(this.mt>(this.m===1?8:4)&&!this.fin){this.fin=1;const y=this.m===1;$('#fm').innerHTML=y?'Then let’s light the sky together. 💛':'Take all the time you need.<br>He isn’t going anywhere. 🤍';$('#tg').href='https://t.me/mosadiyk21?text='+encodeURIComponent(y?'Yes 💛 — Shahrizoda':'I need some time 🤍 — Shahrizoda');ov('fin')}},
+ draw(){scene(0,1,0);const k=Math.min(1,this.mt/3);let hx=40,hy=95+Math.sin(tt*2)*3,ex=66,ey=134,ec='#cfd6ff';
+  if(this.m===1){hx=40+7*k;hy=Math.max(24,95-this.mt*10);ex=66-12*k;ey=134-(134-hy)*k;ec='#ffd166'}
+  if(this.m===2){hx=40+10*k;hy=95+33*k}
+  this.cr.forEach(l=>{disc(l.x+1,l.y+2,5,l.c+'33');R(l.x,l.y,3,4,l.c)});lantern(hx,hy,'#ff9f68',12);lantern(ex,ey,ec,this.m===1?12:7);(this.fw||[]).forEach(f=>R(f.x,f.y,f.t>.4?2:1,f.t>.4?2:1,f.c));if(this.fl>0)R(0,0,W,H,'#ffffff22')},
+ tap(){}
+};
+S.end={enter(){ov('end')},update(){},draw(){R(0,0,W,H,'#05060f');for(let i=0;i<40;i++)if(Math.sin(tt*2+i*7)>0)R((i*53)%W,(i*37)%H,1,1,'#5a6bc0')},tap(){go('title')}};
+// loop
+let mx=0,my=0;const pp=e=>{const r=$('#stage').getBoundingClientRect();mx=(e.clientX-r.left)/r.width*W;my=(e.clientY-r.top)/r.height*H};
+$('#stage').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('#stage').addEventListener('pointermove',e=>{if(held&&cur.drag&&!boxOn){pp(e);cur.drag()}});
+$('#stage').addEventListener('pointerdown',e=>{pp(e);held=true;if(TR)return;if(boxOn){if(typing){idx=full.length;typing=false}else{boxOn=false;$('#box').style.display='none';const f=cb;f&&f()}return}cur.tap()});
+addEventListener('pointerup',()=>held=false);addEventListener('pointercancel',()=>held=false);
+let last=performance.now();go('title');
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+ if(boxOn&&typing){idx+=dt*32;if(idx>=full.length){idx=full.length;typing=false}}
+ if(boxOn){$('#txt').textContent=full.slice(0,Math.floor(idx));$('#arr').style.visibility=typing?'hidden':'visible'}
+ cur.update(dt);cur.draw();if(TR)trans(dt);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
